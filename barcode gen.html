@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern Barcode Generator</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- JsBarcode CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #6a82fb 0%, #fc5c7d 100%); /* Vibrant gradient background */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 1rem;
+            overflow-x: hidden; /* Prevent horizontal scroll */
+        }
+        .barcode-card {
+            background-color: rgba(255, 255, 255, 0.98); /* Near-opaque white background for content */
+            padding: 2.5rem;
+            border-radius: 1.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); /* More pronounced shadow */
+            text-align: center;
+            width: 100%;
+            max-width: 550px; /* Slightly wider card */
+            border: 3px solid rgba(106, 130, 251, 0.4); /* Subtle blue border */
+        }
+        .button-animation:active {
+            transform: translateY(2px);
+            box-shadow: none;
+        }
+        /* Custom styles for gradient buttons */
+        .btn-gradient-blue {
+            background-image: linear-gradient(45deg, #6a82fb 0%, #8b99ff 100%);
+            transition: all 0.2s ease-in-out;
+            box-shadow: 0 5px 15px rgba(106, 130, 251, 0.4);
+        }
+        .btn-gradient-blue:hover {
+            background-image: linear-gradient(45deg, #516be8 0%, #727eec 100%);
+            box-shadow: 0 8px 20px rgba(106, 130, 251, 0.6);
+        }
+        .btn-red {
+            background-color: #ef4444; /* Tailwind red-500 */
+            transition: all 0.2s ease-in-out;
+            box-shadow: 0 5px 15px rgba(239, 68, 68, 0.3);
+        }
+        .btn-red:hover {
+            background-color: #dc2626; /* Tailwind red-600 */
+            box-shadow: 0 8px 20px rgba(239, 68, 68, 0.4);
+        }
+        .btn-gray-outline {
+            background-color: transparent;
+            border: 2px solid #6b7280; /* Gray-500 */
+            color: #4b5563; /* Gray-700 */
+            transition: all 0.2s ease-in-out;
+        }
+        .btn-gray-outline:hover {
+            background-color: #6b7280;
+            color: white;
+        }
+        .barcode-display-area {
+            border: 2px dashed #d1d5db; /* Light gray dashed border */
+            background-color: #f9fafb; /* Very light gray background */
+        }
+    </style>
+</head>
+<body>
+
+    <div class="barcode-card">
+        <h1 class="text-5xl font-extrabold text-gray-800 mb-6 tracking-tight">
+            <span class="text-blue-600">Barcode</span><span class="text-pink-600">Gen</span>
+        </h1>
+        <p class="text-gray-700 mb-8 text-lg leading-relaxed">
+            Quickly generate and manage your barcodes for various needs.
+        </p>
+
+        <div class="relative mb-4 flex flex-col sm:flex-row items-center space-y-3 sm:space-y-0 sm:space-x-3">
+            <input
+                type="text"
+                id="barcodeInput"
+                placeholder="Enter text or numbers..."
+                class="flex-grow w-full p-4 border border-gray-300 rounded-lg focus:outline-none focus:ring-4 focus:ring-blue-300 text-lg transition duration-200"
+                maxlength="80"
+            >
+            <button
+                id="clearTextBtn"
+                class="button-animation w-full sm:w-auto px-6 py-3 rounded-lg btn-red text-white font-semibold shadow-md hover:shadow-lg focus:outline-none focus:ring-4 focus:ring-red-300 text-base"
+                title="Clear Input Text"
+            >
+                Clear
+            </button>
+        </div>
+
+        <div class="relative mb-6">
+            <label for="barcodeType" class="block text-left text-gray-700 text-sm font-medium mb-2">Select Barcode Type:</label>
+            <select
+                id="barcodeType"
+                class="w-full p-4 border border-gray-300 rounded-lg focus:outline-none focus:ring-4 focus:ring-blue-300 text-lg transition duration-200 bg-white appearance-none pr-8"
+            >
+                <option value="CODE128">CODE128 (General Purpose)</option>
+                <option value="EAN13">EAN13 (Retail Product - 12 or 13 digits)</option>
+                <option value="UPC">UPC (Retail Product - 11 or 12 digits)</option>
+                <option value="EAN8">EAN8 (Retail Product - 7 or 8 digits)</option>
+                <option value="CODE39">CODE39 (Industrial/General - Alphanumeric)</option>
+                <option value="ITF14">ITF14 (Shipping/Logistics - 14 digits)</option>
+                <option value="MSI">MSI (Product/Inventory)</option>
+                <option value="pharmacode">Pharmacode</option>
+            </select>
+            <!-- Custom arrow for select dropdown -->
+            <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-gray-700 mt-6">
+                <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 6.096 6.924 4.682 8.338l4.611 4.612z"/></svg>
+            </div>
+        </div>
+
+        <button
+            id="generateBtn"
+            class="button-animation w-full py-4 px-6 rounded-xl font-extrabold text-white text-xl btn-gradient-blue shadow-lg hover:shadow-xl focus:outline-none focus:ring-4 focus:ring-blue-400"
+        >
+            Generate Barcode
+        </button>
+
+        <div id="barcodeContainer" class="mt-8 p-6 barcode-display-area rounded-lg flex justify-center items-center min-h-[160px] relative">
+            <svg id="barcodeSvg" class="max-w-full h-auto"></svg>
+            <p id="noBarcodeMessage" class="text-gray-500 text-lg absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
+                Your barcode will appear here.
+            </p>
+        </div>
+        <p id="errorMessage" class="text-red-600 mt-4 text-sm hidden font-medium">Please enter some text to generate a barcode.</p>
+
+        <div id="actionButtons" class="mt-6 flex flex-col sm:flex-row justify-center space-y-3 sm:space-y-0 sm:space-x-4 hidden">
+            <button
+                id="downloadBtn"
+                class="button-animation w-full sm:w-auto py-3 px-6 rounded-lg btn-gray-outline font-semibold text-base shadow-md hover:shadow-lg focus:outline-none focus:ring-4 focus:ring-gray-400"
+            >
+                Download Barcode
+            </button>
+            <!-- Removed Share Button -->
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const barcodeInput = document.getElementById('barcodeInput');
+            const clearTextBtn = document.getElementById('clearTextBtn');
+            const generateBtn = document.getElementById('generateBtn');
+            const barcodeTypeSelect = document.getElementById('barcodeType');
+            const barcodeSvg = document.getElementById('barcodeSvg');
+            const errorMessage = document.getElementById('errorMessage');
+            const noBarcodeMessage = document.getElementById('noBarcodeMessage');
+            const actionButtons = document.getElementById('actionButtons');
+            const downloadBtn = document.getElementById('downloadBtn');
+            // Removed shareBtn declaration as it's no longer needed
+            // const shareBtn = document.getElementById('shareBtn');
+
+            // Function to generate barcode
+            const generateBarcode = () => {
+                const text = barcodeInput.value.trim();
+                const selectedFormat = barcodeTypeSelect.value;
+
+                if (text) {
+                    errorMessage.classList.add('hidden');
+                    noBarcodeMessage.classList.add('hidden');
+
+                    let inputIsValid = true;
+                    let validationMessage = '';
+
+                    // Specific validation for barcode formats
+                    switch (selectedFormat) {
+                        case 'EAN13':
+                            if (!/^\d{12,13}$/.test(text)) {
+                                inputIsValid = false;
+                                validationMessage = 'EAN13 requires 12 or 13 digits.';
+                            }
+                            break;
+                        case 'UPC':
+                            if (!/^\d{11,12}$/.test(text)) {
+                                inputIsValid = false;
+                                validationMessage = 'UPC requires 11 or 12 digits.';
+                            }
+                            break;
+                        case 'EAN8':
+                            if (!/^\d{7,8}$/.test(text)) {
+                                inputIsValid = false;
+                                validationMessage = 'EAN8 requires 7 or 8 digits.';
+                            }
+                            break;
+                        case 'ITF14':
+                            if (!/^\d{14}$/.test(text)) {
+                                inputIsValid = false;
+                                validationMessage = 'ITF14 requires exactly 14 digits.';
+                            }
+                            break;
+                        case 'pharmacode':
+                            if (!/^\d+$/.test(text)) {
+                                inputIsValid = false;
+                                validationMessage = 'Pharmacode requires only digits.';
+                            }
+                            break;
+                        case 'MSI':
+                            if (!/^\d+$/.test(text)) {
+                                inputIsValid = false;
+                                validationMessage = 'MSI requires only digits.';
+                            }
+                            break;
+                        // CODE128 and CODE39 are more flexible and handle alphanumeric
+                    }
+
+                    if (!inputIsValid) {
+                        errorMessage.textContent = `Input invalid for ${selectedFormat}: ${validationMessage}`;
+                        errorMessage.classList.remove('hidden');
+                        barcodeSvg.style.display = 'none';
+                        noBarcodeMessage.classList.remove('hidden');
+                        actionButtons.classList.add('hidden');
+                        return; // Stop generation if validation fails
+                    }
+
+                    try {
+                        barcodeSvg.innerHTML = '';
+                        JsBarcode("#barcodeSvg", text, {
+                            format: selectedFormat,
+                            lineColor: "#333",
+                            width: 2,
+                            height: 100,
+                            displayValue: true,
+                            fontOptions: "bold",
+                            fontSize: 18,
+                            margin: 10,
+                            background: "transparent",
+                        });
+                        barcodeSvg.style.display = 'block';
+                        actionButtons.classList.remove('hidden');
+                    } catch (error) {
+                        errorMessage.textContent = `Error generating barcode for type ${selectedFormat}. This might be due to an unsupported character or incorrect data format. Please check input.`;
+                        errorMessage.classList.remove('hidden');
+                        barcodeSvg.style.display = 'none';
+                        noBarcodeMessage.classList.remove('hidden');
+                        actionButtons.classList.add('hidden');
+                        console.error("Barcode generation error:", error);
+                    }
+                } else {
+                    errorMessage.textContent = 'Please enter some text to generate a barcode.';
+                    errorMessage.classList.remove('hidden');
+                    barcodeSvg.style.display = 'none';
+                    noBarcodeMessage.classList.remove('hidden');
+                    actionButtons.classList.add('hidden');
+                }
+            };
+
+            clearTextBtn.addEventListener('click', () => {
+                barcodeInput.value = '';
+                barcodeSvg.innerHTML = '';
+                errorMessage.classList.add('hidden');
+                barcodeSvg.style.display = 'none';
+                noBarcodeMessage.classList.remove('hidden');
+                actionButtons.classList.add('hidden');
+            });
+
+            generateBtn.addEventListener('click', generateBarcode);
+
+            barcodeInput.addEventListener('keypress', (event) => {
+                if (event.key === 'Enter') {
+                    generateBarcode();
+                }
+            });
+
+            downloadBtn.addEventListener('click', () => {
+                const svgData = new XMLSerializer().serializeToString(barcodeSvg);
+                const svgBlob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
+                const svgUrl = URL.createObjectURL(svgBlob);
+                const downloadLink = document.createElement('a');
+                downloadLink.href = svgUrl;
+                downloadLink.download = `barcode_${barcodeInput.value.trim().replace(/[^a-zA-Z0-9]/g, '') || 'generated'}.svg`;
+                document.body.appendChild(downloadLink);
+                downloadLink.click();
+                document.body.removeChild(downloadLink);
+                URL.revokeObjectURL(svgUrl);
+            });
+
+            // Removed Share Barcode functionality as per request
+            /*
+            shareBtn.addEventListener('click', async () => {
+                const textToShare = barcodeInput.value.trim();
+                if (!textToShare) {
+                    errorMessage.textContent = 'Please generate a barcode first to share.';
+                    errorMessage.classList.remove('hidden');
+                    return;
+                }
+
+                const svgData = new XMLSerializer().serializeToString(barcodeSvg);
+                const svgBase64 = btoa(unescape(encodeURIComponent(svgData)));
+                const svgDataUrl = `data:image/svg+xml;base64,${svgBase64}`;
+
+                if (navigator.share) {
+                    try {
+                        await navigator.share({
+                            title: 'My Barcode',
+                            text: `Check out this barcode I generated for: "${textToShare}" (Type: ${barcodeTypeSelect.value})`,
+                            url: svgDataUrl,
+                        });
+                        console.log('Barcode shared successfully!');
+                    } catch (error) {
+                        if (error.name === 'AbortError') {
+                            console.log('Sharing cancelled by user.');
+                        } else if (error.name === 'NotAllowedError') {
+                            errorMessage.textContent = 'Sharing denied. This feature often requires a secure connection (HTTPS) and user activation. Please use the download option.';
+                            errorMessage.classList.remove('hidden');
+                            console.error('Error sharing barcode: Permission denied or not allowed.', error);
+                        } else {
+                            errorMessage.textContent = 'Error sharing barcode. Please try again or download.';
+                            errorMessage.classList.remove('hidden');
+                            console.error('Error sharing barcode:', error);
+                        }
+                    }
+                } else {
+                    errorMessage.textContent = 'Web Share API not supported on this browser. Please use the download option.';
+                    errorMessage.classList.remove('hidden');
+                }
+            });
+            */
+
+            barcodeSvg.style.display = 'none';
+            noBarcodeMessage.classList.remove('hidden');
+            actionButtons.classList.add('hidden');
+        });
+    </script>
+</body>
+</html>
